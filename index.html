@@ -1377,19 +1377,19 @@
             const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
 
             flights.forEach((f, idx) => {
-                const hasCallsign = f.callsign && f.callsign !== 'OK-';
-                const hasTakeoff = f.vzlet && f.vzlet !== '--:--' && f.vzlet !== '-';
-                const hasLanding = f.pristani && f.pristani !== '--:--' && f.pristani !== '-';
-                const countVal = parseFloat(f.pristaniCount) || 0;
+    const hasCallsign = f.callsign && f.callsign !== 'OK-';
+    const hasTakeoff = f.vzlet && f.vzlet !== '--:--' && f.vzlet !== '-';
+    const hasLanding = f.pristani && f.pristani !== '--:--' && f.pristani !== '-';
+    const countVal = parseFloat(f.pristaniCount) || 0;
 
-                if (!f.radio && hasCallsign && !f.needsLandingInput) {
-                    if (hasTakeoff && hasLanding) {
-                        if (countVal >= 1) f.isFinished = true;
-                    } else if (hasTakeoff || hasLanding) {
-                        if (countVal >= 0.5) f.isFinished = true;
-                    }
-                }
-            });
+    if (!f.radio && hasCallsign && !f.needsLandingInput) {
+        if (hasTakeoff && hasLanding && countVal >= 1) {
+            f.isFinished = true;
+        } else if ((hasTakeoff || hasLanding) && countVal === 0.5) {
+            f.isFinished = true;
+        }
+    }
+});
 
             flights.sort((a, b) => {
                 if (a.isEditing && !b.isEditing) return -1;
