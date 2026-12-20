@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>LKHB RADIO</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -17,51 +18,118 @@
             --font-family: system-ui, -apple-system, sans-serif;
         }
 
-        body.dark {
-            color-scheme: dark;
+        body.theme-light {
+            color-scheme: light !important;
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+
+        body.theme-light .flat-card {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+
+        body.theme-light .tile-card {
+            background-color: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+
+        body.theme-light .strip-row {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+
+        body.theme-light .strip-row-active {
+            background-color: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        body.theme-light .strip-row-finished {
+            background-color: #f8fafc !important;
+            opacity: 0.45;
+        }
+
+        body.theme-light input,
+        body.theme-light select,
+        body.theme-light textarea {
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        body.theme-light #qnh-bar-text {
+            color: #1e293b !important;
+        }
+
+        body.theme-light .param-value {
+            color: #0f172a !important;
+        }
+
+        body.theme-light .bg-white { background-color: #ffffff !important; }
+        body.theme-light .bg-slate-50 { background-color: #f8fafc !important; }
+        body.theme-light .bg-slate-100 { background-color: #f1f5f9 !important; }
+        body.theme-light .bg-slate-200 { background-color: #e2e8f0 !important; }
+        body.theme-light .text-slate-900 { color: #0f172a !important; }
+        body.theme-light .text-slate-800 { color: #1e293b !important; }
+        body.theme-light .text-slate-700 { color: #334155 !important; }
+        body.theme-light .border-slate-300 { border-color: #cbd5e1 !important; }
+        body.theme-light .border-slate-200 { border-color: #e2e8f0 !important; }
+
+        body.dark,
+        body.theme-dark {
+            color-scheme: dark !important;
             background-color: #0f172a;
             color: #f1f5f9;
         }
 
-        body.dark .flat-card {
+        body.dark .flat-card,
+        body.theme-dark .flat-card {
             background-color: #1e293b;
             border-color: #334155;
         }
 
-        body.dark .tile-card {
+        body.dark .tile-card,
+        body.theme-dark .tile-card {
             background-color: #0f172a;
             border-color: #334155;
         }
 
-        body.dark .strip-row {
+        body.dark .strip-row,
+        body.theme-dark .strip-row {
             background-color: #1e293b;
             border-color: #334155;
             color: #f1f5f9;
         }
 
-        body.dark .strip-row-active {
+        body.dark .strip-row-active,
+        body.theme-dark .strip-row-active {
             background-color: #422006 !important;
             border-color: #ca8a04 !important;
         }
 
-        body.dark .strip-row-finished {
+        body.dark .strip-row-finished,
+        body.theme-dark .strip-row-finished {
             background-color: #0f172a !important;
             opacity: 0.45;
         }
 
-        body.dark input, body.dark select, body.dark textarea {
+        body.dark input, body.dark select, body.dark textarea,
+        body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
             color: #f1f5f9;
             border-color: #475569;
         }
 
-        body.dark #qnh-bar-text {
+        body.dark #qnh-bar-text,
+        body.theme-dark #qnh-bar-text {
             color: #ffffff !important;
         }
 
-        body.dark .bg-slate-100 { background-color: #334155 !important; }
-        body.dark .bg-slate-50 { background-color: #1e293b !important; }
-        body.dark .text-slate-900 { color: #f1f5f9 !important; }
-        body.dark .text-slate-700 { color: #cbd5e1 !important; }
+        body.dark .bg-slate-100, body.theme-dark .bg-slate-100 { background-color: #334155 !important; }
+        body.dark .bg-slate-50, body.theme-dark .bg-slate-50 { background-color: #1e293b !important; }
+        body.dark .text-slate-900, body.theme-dark .text-slate-900 { color: #f1f5f9 !important; }
+        body.dark .text-slate-700, body.theme-dark .text-slate-700 { color: #cbd5e1 !important; }
 
         body.font-inter { --font-family: 'Inter', sans-serif; }
         body.font-roboto { --font-family: 'Roboto Condensed', sans-serif; }
@@ -174,7 +242,8 @@
             font-size: 1.125rem;
             line-height: 1.25rem;
         }
-        body.dark .param-value { color: #f1f5f9; }
+        body.dark .param-value,
+        body.theme-dark .param-value { color: #f1f5f9; }
 
         input, select, textarea { outline: none; background: transparent; }
 
@@ -191,7 +260,7 @@
         }
     </style>
 </head>
-<body class="p-3 md:p-4 text-xs">
+<body class="p-3 md:p-4 text-xs theme-light">
 
     <!-- HORNI VYSKAKOVACI BANNER UPOZORNENI -->
     <div id="alert-container" class="fixed top-2 left-1/2 -translate-x-1/2 z-50 space-y-2 w-11/12 max-w-xl pointer-events-none"></div>
@@ -882,6 +951,7 @@
     <!-- JAVASCRIPT LOGIKA -->
     <script>
         const GAS_URL = "https://script.google.com/macros/s/AKfycbytknSrRHJMRmg_0b9StR51lUdp51t1VjHuaanOOsAGIR0MlWPzQLuZgwy8k4WJdSgR/exec";
+        const THEME_STORAGE_KEY = "lkhb_radio_theme";
 
         let showFinished = false;
         let activeTimeTarget = { idx: null, field: null };
@@ -897,6 +967,27 @@
         let gliderFlights = [];
         let gliderHistory = [];
         let activeGliderTab = 'returns';
+
+        function applyTheme(theme) {
+            const mode = theme === 'dark' ? 'dark' : 'light';
+            document.documentElement.style.colorScheme = mode;
+            document.body.style.colorScheme = mode;
+            document.body.classList.remove('dark', 'theme-light', 'theme-dark');
+            if (mode === 'dark') {
+                document.body.classList.add('dark', 'theme-dark');
+            } else {
+                document.body.classList.add('theme-light');
+            }
+        }
+
+        function initThemeFromStorage() {
+            let savedTheme = 'light';
+            try {
+                const raw = localStorage.getItem(THEME_STORAGE_KEY);
+                if (raw === 'dark' || raw === 'light') savedTheme = raw;
+            } catch (e) {}
+            applyTheme(savedTheme);
+        }
 
         // Bod 5: potlačení kurzoru v POZNÁMKA po krátké nečinnosti
         function scheduleTopNoteCaretQuiet(el) {
@@ -1174,7 +1265,11 @@
         }
 
         function toggleDarkMode() {
-            document.body.classList.toggle('dark');
+            const nextTheme = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
+            applyTheme(nextTheme);
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+            } catch (e) {}
         }
 
         function handleLogout() {
@@ -2664,6 +2759,7 @@
             }
         }
 
+        initThemeFromStorage();
         renderStrips();
     </script>
 </body>
