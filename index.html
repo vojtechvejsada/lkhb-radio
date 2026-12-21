@@ -898,6 +898,15 @@
         let gliderHistory = [];
         let activeGliderTab = 'returns';
 
+        function getLocalDateKey(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        let lastObservedDateKey = getLocalDateKey();
+
         // Bod 5: potlačení kurzoru v POZNÁMKA po krátké nečinnosti
         function scheduleTopNoteCaretQuiet(el) {
             if (topNoteCaretTimer) clearTimeout(topNoteCaretTimer);
@@ -916,9 +925,35 @@
         });
 
         // ==================== LOKÁLNÍ UKLÁDÁNÍ (LOCALSTORAGE) ====================
+        function clearLogbookData() {
+            flights = [];
+            gliderFlights = [];
+            gliderHistory = [];
+
+            const topNote = document.getElementById('top-note');
+            const dailyNote = document.getElementById('daily-note');
+            if (topNote) {
+                topNote.value = '';
+                topNote.style.height = 'auto';
+                topNote.classList.remove('has-note');
+            }
+            if (dailyNote) {
+                dailyNote.value = '';
+                dailyNote.classList.remove('has-note');
+            }
+
+            document.getElementById('rwy-val').innerText = '- -';
+            document.getElementById('okruhy-val').innerText = '- -';
+            document.getElementById('qnh-val').innerText = '- -';
+
+            renderStrips();
+            saveToLocalStorage();
+        }
+
         function saveToLocalStorage() {
             try {
                 const data = {
+                    savedDate: getLocalDateKey(),
                     flights: flights,
                     gliderFlights: gliderFlights,
                     gliderHistory: gliderHistory,
@@ -937,6 +972,13 @@
                 const saved = localStorage.getItem('lkhb_radio_state');
                 if (saved) {
                     const data = JSON.parse(saved);
+                    const todayKey = getLocalDateKey();
+
+                    if (data.savedDate && data.savedDate !== todayKey) {
+                        clearLogbookData();
+                        return;
+                    }
+
                     flights = data.flights || [];
                     gliderFlights = data.gliderFlights || [];
                     gliderHistory = data.gliderHistory || [];
@@ -1247,6 +1289,16 @@
 
         function updateClocks() {
             const now = new Date();
+            const todayKey = getLocalDateKey(now);
+            if (todayKey !== lastObservedDateKey) {
+                lastObservedDateKey = todayKey;
+                alert1800TriggeredToday = false;
+                clearLogbookData();
+                if (currentUser) {
+                    triggerAlertBanner("NOVÝ DEN — PROVOZNÍ DENÍK BYL AUTOMATICKY VYČIŠTĚN.");
+                }
+            }
+
             const utc = now.toISOString().substr(11, 5);
             const loc = now.toTimeString().substr(0, 5);
             document.getElementById('utc-clock').innerText = utc;
@@ -1377,19 +1429,19 @@
             const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
 
             flights.forEach((f, idx) => {
-    const hasCallsign = f.callsign && f.callsign !== 'OK-';
-    const hasTakeoff = f.vzlet && f.vzlet !== '--:--' && f.vzlet !== '-';
-    const hasLanding = f.pristani && f.pristani !== '--:--' && f.pristani !== '-';
-    const countVal = parseFloat(f.pristaniCount) || 0;
+                const hasCallsign = f.callsign && f.callsign !== 'OK-';
+                const hasTakeoff = f.vzlet && f.vzlet !== '--:--' && f.vzlet !== '-';
+                const hasLanding = f.pristani && f.pristani !== '--:--' && f.pristani !== '-';
+                const countVal = parseFloat(f.pristaniCount) || 0;
 
-    if (!f.radio && hasCallsign && !f.needsLandingInput) {
-        if (hasTakeoff && hasLanding && countVal >= 1) {
-            f.isFinished = true;
-        } else if ((hasTakeoff || hasLanding) && countVal === 0.5) {
-            f.isFinished = true;
-        }
-    }
-});
+                if (!f.radio && hasCallsign && !f.needsLandingInput) {
+                    if (hasTakeoff && hasLanding && countVal >= 1) {
+                        f.isFinished = true;
+                    } else if ((hasTakeoff || hasLanding) && countVal === 0.5) {
+                        f.isFinished = true;
+                    }
+                }
+            });
 
             flights.sort((a, b) => {
                 if (a.isEditing && !b.isEditing) return -1;
@@ -2646,20 +2698,7 @@
         
         function confirmClearLog() {
             if (confirm("Opravdu chcete vyčistit celý provozní deník?")) {
-                flights = [];
-                gliderFlights = [];
-                gliderHistory = [];
-                
-                document.getElementById('top-note').value = '';
-                document.getElementById('top-note').classList.remove('has-note');
-                document.getElementById('daily-note').value = '';
-                document.getElementById('daily-note').classList.remove('has-note');
-                
-                document.getElementById('rwy-val').innerText = '- -';
-                document.getElementById('okruhy-val').innerText = '- -';
-                document.getElementById('qnh-val').innerText = '- -';
-
-                renderStrips();
+                clearLogbookData();
                 localStorage.removeItem('lkhb_radio_state');
             }
         }
@@ -2668,3 +2707,4 @@
     </script>
 </body>
 </html>
+```[cite: 7]
