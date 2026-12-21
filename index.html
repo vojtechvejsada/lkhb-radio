@@ -421,9 +421,13 @@
                         <button onclick="toggleGliderDropdown()" class="bg-teal-600 hover:bg-teal-700 text-white font-black px-3.5 py-1.5 rounded text-xs transition-all shadow-md flex items-center gap-1.5 whitespace-nowrap">
                             VĚTRONĚ NA PŘELETU <span class="text-[10px]">▼</span>
                         </button>
-                        <div id="glider-dropdown" class="hidden absolute bottom-full left-0 mb-1 w-44 bg-white dark:bg-slate-800 rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 py-1 z-50 overflow-hidden">
-                            <button onclick="openGliderModal('insert')" class="w-full text-left px-4 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:bg-teal-50 hover:text-teal-600 transition-colors">Vložit let</button>
-                            <button onclick="openGliderModal('returns')" class="w-full text-left px-4 py-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:bg-teal-50 hover:text-teal-600 transition-colors">Návraty</button>
+                        <div id="glider-dropdown" class="hidden absolute bottom-full left-0 mb-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50 flex flex-col gap-1.5">
+                            <button onclick="openGliderModal('insert')" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-black py-2 px-3.5 rounded-lg text-xs text-center shadow transition-all">
+                                VLOŽIT LET
+                            </button>
+                            <button onclick="openGliderModal('returns')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2 px-3.5 rounded-lg text-xs text-center shadow transition-all">
+                                NÁVRATY
+                            </button>
                         </div>
                     </div>
 
@@ -888,6 +892,8 @@
         let activeBellIndex = null;
         let currentUser = null;
         let aircraftDatabase = {};
+        let cachedContacts = null;
+        let contactsLoadingPromise = null;
         let cachedNavestniData = null;
         let alert1800TriggeredToday = false;
         let topNoteCaretTimer = null;
@@ -1021,6 +1027,34 @@
             } catch (e) {}
         }
 
+        async function loadContactsDatabase(force = false) {
+            if (!force && Array.isArray(cachedContacts)) {
+                return cachedContacts;
+            }
+            if (!force && contactsLoadingPromise) {
+                return contactsLoadingPromise;
+            }
+            contactsLoadingPromise = (async () => {
+                try {
+                    const response = await fetch(GAS_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'get_contacts' })
+                    });
+                    const res = await response.json();
+                    if (res.success && Array.isArray(res.contacts)) {
+                        cachedContacts = res.contacts;
+                        return cachedContacts;
+                    }
+                    return cachedContacts;
+                } catch (e) {
+                    return cachedContacts;
+                } finally {
+                    contactsLoadingPromise = null;
+                }
+            })();
+            return contactsLoadingPromise;
+        }
+
         function switchLoginView(view) {
             document.getElementById('login-error').classList.add('hidden');
             document.getElementById('reg-error').classList.add('hidden');
@@ -1061,6 +1095,7 @@
                     loadFromLocalStorage();
                     renderStrips();
                     loadAircraftDatabase();
+                    loadContactsDatabase();
                     fetchRegQnhFromSheets();
                 } else {
                     errEl.innerText = resData.message || "Chybné přihlašovací údaje.";
@@ -2119,10 +2154,27 @@
             }
         }
 
+        function renderContactsList(contacts) {
+            const list = document.getElementById('contacts-list');
+            if (!Array.isArray(contacts) || contacts.length === 0) {
+                list.innerHTML = '<span class="text-slate-400 font-bold block text-center py-2">Žádné kontakty nenalezeny.</span>';
+                return;
+            }
+            list.innerHTML = '';
+            contacts.forEach(c => {
+                const row = document.createElement('div');
+                row.className = 'flex justify-between items-center p-2.5 bg-slate-100 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700';
+                row.innerHTML = `
+                    <span class="font-extrabold text-xs text-slate-800 dark:text-slate-200">${c.name}</span>
+                    <a href="tel:${c.phone}" class="font-black text-blue-600 dark:text-blue-400 hover:underline text-sm tracking-wide bg-blue-50 dark:bg-blue-950/50 px-2 py-1 rounded border border-blue-200 dark:border-blue-800">${c.phone}</a>
+                `;
+                list.appendChild(row);
+            });
+        }
+
         async function openContactsModal() {
             const list = document.getElementById('contacts-list');
             const adminBox = document.getElementById('admin-add-contact-box');
-            list.innerHTML = '<span class="text-slate-400 font-bold block text-center py-4 text-sm animate-pulse">Načítám...</span>';
 
             if (currentUser && currentUser.role === 'admin') {
                 adminBox.classList.remove('hidden');
@@ -2132,27 +2184,16 @@
 
             document.getElementById('contacts-modal').style.display = 'flex';
 
-            try {
-                const response = await fetch(GAS_URL, {
-                    method: 'POST',
-                    body: JSON.stringify({ action: 'get_contacts' })
-                });
-                const res = await response.json();
-                if (res.success && res.contacts) {
-                    list.innerHTML = '';
-                    res.contacts.forEach(c => {
-                        const row = document.createElement('div');
-                        row.className = 'flex justify-between items-center p-2.5 bg-slate-100 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700';
-                        row.innerHTML = `
-                            <span class="font-extrabold text-xs text-slate-800 dark:text-slate-200">${c.name}</span>
-                            <a href="tel:${c.phone}" class="font-black text-blue-600 dark:text-blue-400 hover:underline text-sm tracking-wide bg-blue-50 dark:bg-blue-950/50 px-2 py-1 rounded border border-blue-200 dark:border-blue-800">${c.phone}</a>
-                        `;
-                        list.appendChild(row);
-                    });
-                } else {
-                    list.innerHTML = '<span class="text-slate-400 font-bold block text-center py-2">Žádné kontakty nenalezeny.</span>';
-                }
-            } catch (e) {
+            if (Array.isArray(cachedContacts)) {
+                renderContactsList(cachedContacts);
+                return;
+            }
+
+            list.innerHTML = '<span class="text-slate-400 font-bold block text-center py-4 text-sm animate-pulse">Načítám...</span>';
+            const contacts = await loadContactsDatabase();
+            if (Array.isArray(contacts)) {
+                renderContactsList(contacts);
+            } else {
                 list.innerHTML = '<span class="text-red-500 font-bold block text-center py-2">Chyba načítání kontaktů.</span>';
             }
         }
@@ -2170,6 +2211,7 @@
 
             document.getElementById('new-contact-name').value = '';
             document.getElementById('new-contact-phone').value = '';
+            await loadContactsDatabase(true);
             openContactsModal();
         }
 
