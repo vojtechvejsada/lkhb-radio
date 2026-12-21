@@ -114,6 +114,23 @@
             background-color: #f8fafc !important;
         }
 
+        .strip-row-dragging {
+            opacity: 0.45;
+            border-style: dashed !important;
+            border-color: #0284c7 !important;
+            transform: scale(0.99);
+        }
+
+        .strip-drop-before {
+            border-top: 3px solid #0284c7 !important;
+            margin-top: 6px;
+        }
+
+        .strip-drop-after {
+            border-bottom: 3px solid #0284c7 !important;
+            margin-bottom: 6px;
+        }
+
         .has-note {
             background-color: #fef08a !important;
             color: #0f172a !important;
@@ -134,6 +151,15 @@
             font-size: 11px;
         }
         .btn-action-takeoff:hover, .btn-action-landing:hover {
+            background-color: #0284c7;
+            color: #ffffff;
+        }
+        body.dark .btn-action-takeoff, body.dark .btn-action-landing {
+            background-color: #0f172a;
+            border-color: #475569;
+            color: #f1f5f9;
+        }
+        body.dark .btn-action-takeoff:hover, body.dark .btn-action-landing:hover {
             background-color: #0284c7;
             color: #ffffff;
         }
@@ -184,9 +210,70 @@
         }
         .alert-banner { animation: alert-bounce 1s infinite; }
 
+        /* Explicit dark mode rules for floating windows (independent of system theme) */
+        body.dark #freq-zoom-window {
+            background-color: #1e293b !important;
+            border-color: #10b981 !important;
+        }
+        body.dark #freq-zoom-content,
+        body.dark #freq-zoom-content div {
+            color: #ffffff !important;
+        }
+        body.dark #freq-zoom-content .brod-radio-line {
+            color: #10b981 !important;
+        }
+        body.dark #glider-floating-window {
+            background-color: #1e293b !important;
+            border-color: #14b8a6 !important;
+        }
+        body.dark #glider-window-content {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark #glider-dropdown {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        body.dark .glider-return-time {
+            color: #ffffff !important;
+        }
+        body.dark #time-modal-utc-line {
+            color: #ffffff !important;
+        }
+
         @media print {
+            body, body.dark {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
             body > :not(#logbook-modal) { display: none !important; }
-            #logbook-modal { position: static !important; background: none !important; padding: 0 !important; }
+            #logbook-modal {
+                position: static !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #logbook-modal .flat-card {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: none !important;
+                box-shadow: none !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                padding: 0 !important;
+            }
+            #logbook-modal #logbook-title,
+            #logbook-modal #logbook-date-header,
+            #logbook-modal table,
+            #logbook-modal thead,
+            #logbook-modal tbody,
+            #logbook-modal tr,
+            #logbook-modal th,
+            #logbook-modal td {
+                color: #000000 !important;
+                background: #ffffff !important;
+                border-color: #000000 !important;
+            }
             #logbook-modal button { display: none !important; }
         }
     </style>
@@ -326,7 +413,7 @@
                     <!-- TEXTOVÝ PRUH OBLASTNÍ QNH -->
                     <div class="flex items-center gap-2 bg-slate-100 border border-slate-300 rounded px-2.5 py-1 transition-colors">
                         <span class="text-xs font-black text-slate-400 uppercase tracking-wider whitespace-nowrap">OBLASTNÍ QNH:</span>
-                        <div id="qnh-bar-text" class="flex-1 font-mono text-xs font-extrabold text-slate-800">
+                        <div id="qnh-bar-text" class="flex-1 flex items-center font-mono text-xs font-black tracking-wider text-slate-800 leading-none">
                             Načítám...
                         </div>
                         <button onclick="fetchRegQnhFromSheets()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] px-2.5 py-1 rounded whitespace-nowrap shadow-sm">
@@ -475,7 +562,7 @@
         </div>
         <div class="p-4 overflow-auto flex justify-center items-center min-h-[190px]">
             <div id="freq-zoom-content" class="text-center transition-transform origin-center" style="transform: scale(1.15);">
-                <div class="text-lg font-black text-emerald-500 tracking-wide">
+                <div class="brod-radio-line text-lg font-black text-emerald-500 tracking-wide">
                     BROD RADIO 128,905
                 </div>
                 <div class="text-sm font-black text-slate-700 dark:text-slate-200 mt-0.5">
@@ -541,7 +628,7 @@
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
-                <button onclick="closeModal('glider-insert-modal')" class="bg-slate-200 dark:bg-slate-700 font-bold px-4 py-2 rounded text-xs">Zavřít</button>
+                <button onclick="closeModal('glider-insert-modal')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded text-xs shadow">Zavřít</button>
                 <button onclick="saveNewGliderFlight()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2 rounded text-xs shadow">Vložit do provozu</button>
             </div>
         </div>
@@ -552,11 +639,11 @@
         <div class="flat-card max-w-xs w-full p-4 space-y-3">
             <h3 class="font-extrabold text-sm text-center">Výběr dráhy v používání (RWY)</h3>
             <div class="grid grid-cols-3 gap-2 py-2">
-                <button onclick="selectRwy('')" class="p-3 bg-slate-100 font-black rounded text-sm">- -</button>
+                <button onclick="selectRwy('')" class="p-3 bg-blue-600 hover:bg-red-600 text-white font-black rounded text-sm transition-colors">- -</button>
                 <button onclick="selectRwy('11')" class="p-3 bg-blue-600 hover:bg-blue-700 text-white font-black rounded text-base">11</button>
                 <button onclick="selectRwy('29')" class="p-3 bg-blue-600 hover:bg-blue-700 text-white font-black rounded text-base">29</button>
             </div>
-            <button onclick="closeModal('rwy-modal')" class="w-full bg-slate-200 dark:bg-slate-700 font-bold py-1.5 rounded text-xs">Zrušit</button>
+            <button onclick="closeModal('rwy-modal')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-1.5 rounded text-xs">Zavřít</button>
         </div>
     </div>
 
@@ -565,7 +652,7 @@
         <div class="flat-card max-w-sm w-full p-4 space-y-3">
             <h3 class="font-extrabold text-sm text-center">Výběr letištního QNH (hPa)</h3>
             <div class="grid grid-cols-4 gap-1.5 max-h-60 overflow-y-auto p-1" id="qnh-grid"></div>
-            <button onclick="closeModal('qnh-modal')" class="w-full bg-slate-200 dark:bg-slate-700 font-bold py-1.5 rounded text-xs">Zrušit</button>
+            <button onclick="closeModal('qnh-modal')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-1.5 rounded text-xs">Zavřít</button>
         </div>
     </div>
 
@@ -603,10 +690,10 @@
 
             <div class="flex flex-wrap gap-2 items-center justify-center bg-slate-100 p-2 rounded border border-slate-200 dark:border-slate-700">
                 <span class="text-xs font-extrabold text-slate-400 uppercase mr-1">Vybrat schéma:</span>
-                <button onclick="loadNavestniImgForRwy('default')" id="btn-nav-default" class="bg-blue-600 text-white font-bold px-3 py-1 rounded text-xs">Výchozí</button>
-                <button onclick="loadNavestniImgForRwy('11')" id="btn-nav-11" class="bg-slate-200 dark:bg-slate-700 font-bold px-3 py-1 rounded text-xs">RWY 11</button>
-                <button onclick="loadNavestniImgForRwy('29')" id="btn-nav-29" class="bg-slate-200 dark:bg-slate-700 font-bold px-3 py-1 rounded text-xs">RWY 29</button>
-                <button onclick="loadNavestniImgForRwy('CLSD')" id="btn-nav-clsd" class="bg-slate-200 dark:bg-slate-700 font-bold px-3 py-1 rounded text-xs">Mimo provoz (CLSD)</button>
+                <button onclick="loadNavestniImgForRwy('default')" id="btn-nav-default" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded text-xs shadow">Výchozí</button>
+                <button onclick="loadNavestniImgForRwy('11')" id="btn-nav-11" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-xs">RWY 11</button>
+                <button onclick="loadNavestniImgForRwy('29')" id="btn-nav-29" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-xs">RWY 29</button>
+                <button onclick="loadNavestniImgForRwy('CLSD')" id="btn-nav-clsd" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-xs">Mimo provoz (CLSD)</button>
             </div>
 
             <div class="flex justify-center items-center min-h-[300px] bg-slate-100 rounded border border-slate-200 dark:border-slate-700 p-2">
@@ -663,7 +750,7 @@
             </div>
 
             <div class="text-right border-t pt-2 border-slate-200 dark:border-slate-700">
-                <button onclick="closeModal('request-modal')" class="bg-slate-200 dark:bg-slate-700 font-bold px-4 py-1.5 rounded text-xs">Zavřít</button>
+                <button onclick="closeModal('request-modal')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-1.5 rounded text-xs shadow">Zavřít</button>
             </div>
         </div>
     </div>
@@ -725,13 +812,12 @@
     <div id="time-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
         <div class="flat-card max-w-xs w-full p-4 space-y-3">
             <h3 class="font-extrabold text-sm" id="time-modal-title">Úprava času</h3>
-            <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 p-1.5 rounded flex items-center justify-between text-xs font-bold text-blue-800 dark:text-blue-300">
-                <span>Aktuální UTC:</span>
-                <span id="time-modal-utc" class="font-mono text-xs font-black">--:--</span>
+            <div id="time-modal-utc-line" class="text-xs font-bold text-black">
+                Aktuálně: <span id="time-modal-utc" class="font-mono font-black">--:--</span> UTC
             </div>
             <input type="text" id="time-input" placeholder="HH:MM nebo HHMM" onkeydown="handleTimeModalKeyDown(event)" class="w-full p-2 bg-slate-100 border border-slate-300 rounded font-mono font-bold text-center text-base">
             <div class="flex justify-end gap-2 pt-1">
-                <button onclick="closeModal('time-modal')" class="bg-slate-200 dark:bg-slate-700 font-bold px-3 py-1 rounded text-xs">Zrušit</button>
+                <button onclick="closeModal('time-modal')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-xs">Zavřít</button>
                 <button onclick="saveTimeModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-1 rounded text-xs">Uložit</button>
             </div>
         </div>
@@ -751,23 +837,17 @@
                 <span class="font-black text-blue-500 text-sm" id="logged-user-name">Načítám...</span>
             </div>
 
-            <!-- ADMIN SEKCE PRO SPRÁVU UŽIVATELŮ -->
-            <div id="admin-users-section" class="hidden border border-amber-300 p-3 rounded bg-amber-50 dark:bg-amber-950/30 space-y-2">
-                <span class="font-black text-xs text-amber-600 block">Správa dispečerů (Admin)</span>
-                <div id="admin-users-list" class="space-y-1.5 max-h-40 overflow-y-auto">Načítám uživatele...</div>
+            <!-- ADMIN SEKCE PRO SPRÁVU UŽIVATELŮ (schováno pod modrým tlačítkem) -->
+            <div id="admin-users-section" class="hidden">
+                <button onclick="openAdminUsersModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-xs shadow">
+                    SPRÁVA DISPEČERŮ
+                </button>
             </div>
 
-            <!-- FORMULÁŘ ZMĚNY HESLA -->
-            <div class="bg-slate-50 p-3 rounded border border-slate-200 dark:border-slate-700 space-y-2">
-                <span class="font-extrabold text-xs block text-blue-500">Změna vlastního hesla</span>
-                <input type="password" id="chpass-old" placeholder="Původní heslo" class="w-full p-2 bg-white dark:bg-slate-900 border border-slate-300 rounded text-xs font-bold">
-                <input type="password" id="chpass-new1" placeholder="Nové heslo" class="w-full p-2 bg-white dark:bg-slate-900 border border-slate-300 rounded text-xs font-bold">
-                <input type="password" id="chpass-new2" placeholder="Potvrzení nového hesla" class="w-full p-2 bg-white dark:bg-slate-900 border border-slate-300 rounded text-xs font-bold">
-                
-                <div id="chpass-msg" class="text-[11px] font-bold hidden p-1 text-center rounded"></div>
-
-                <button onclick="handleChangePasswordSubmit()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 rounded text-xs">
-                    Uložit nové heslo
+            <!-- ZMĚNA HESLA (schováno pod červeným tlačítkem pro všechny uživatele) -->
+            <div>
+                <button onclick="openChangePasswordModal()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-xs shadow">
+                    Změna hesla
                 </button>
             </div>
 
@@ -793,13 +873,9 @@
                 </select>
             </div>
 
-            <!-- KONTAKT NA ADMINISTRÁTORA & COPYRIGHT -->
+            <!-- COPYRIGHT -->
             <div class="border-t pt-3 border-slate-200 dark:border-slate-700 text-center space-y-1 text-[11px]">
-                <div class="font-bold text-slate-400">KONTAKT NA ADMINISTRÁTORA:</div>
-                <div class="font-black">Vojtěch Vejsada</div>
-                <div class="text-slate-400">Tel: <a href="tel:+420601325949" class="text-blue-500 hover:underline">601 325 949</a></div>
-                <div class="text-slate-400">Email: <a href="mailto:vojta.vejsada@gmail.com" class="text-blue-500 hover:underline">vojta.vejsada@gmail.com</a></div>
-                <div class="text-[10px] text-slate-500 pt-2 font-bold">
+                <div class="text-[10px] text-slate-500 font-bold">
                     © 2026 Vojtěch Vejsada
                 </div>
             </div>
@@ -843,7 +919,7 @@
                 <span class="text-xs text-slate-400">Exportují se pouze lety s vyplněným časem vzletu nebo přistání.</span>
                 <div class="flex gap-2">
                     <button onclick="copyExportText()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded text-xs">Zkopírovat</button>
-                    <button onclick="closeModal('export-modal')" class="bg-slate-200 dark:bg-slate-700 font-bold px-4 py-2 rounded text-xs">Zavřít</button>
+                    <button onclick="closeModal('export-modal')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded text-xs">Zavřít</button>
                 </div>
             </div>
         </div>
@@ -880,6 +956,38 @@
                     <tbody id="logbook-tbody"></tbody>
                 </table>
             </div>
+        </div>
+    </div>
+
+    <!-- MODÁLNÍ OKNO SPRÁVA DISPEČERŮ (Admin) -->
+    <div id="admin-users-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="flat-card max-w-md w-full p-5 space-y-4 border-2 border-blue-500">
+            <div class="flex justify-between items-center border-b border-blue-200 pb-2">
+                <h3 class="font-extrabold text-sm text-blue-500">SPRÁVA DISPEČERŮ (Admin)</h3>
+                <button onclick="closeModal('admin-users-modal')" class="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-2.5 py-1 rounded shadow">Zavřít</button>
+            </div>
+            <div id="admin-users-list" class="space-y-1.5 max-h-72 overflow-y-auto text-xs">Načítám uživatele...</div>
+
+        </div>
+    </div>
+
+    <!-- MODÁLNÍ OKNO ZMĚNA HESLA -->
+    <div id="change-password-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="flat-card max-w-sm w-full p-5 space-y-3 border-2 border-blue-500">
+            <div class="flex justify-between items-center border-b border-blue-200 pb-2">
+                <h3 class="font-extrabold text-sm text-blue-500">Změna vlastního hesla</h3>
+                <button onclick="closeModal('change-password-modal')" class="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-2.5 py-1 rounded shadow">Zavřít</button>
+            </div>
+            <div class="space-y-2">
+                <input type="password" id="chpass-old" placeholder="Původní heslo" class="w-full p-2 bg-slate-100 border border-blue-400 rounded text-xs font-bold">
+                <input type="password" id="chpass-new1" placeholder="Nové heslo" class="w-full p-2 bg-slate-100 border border-blue-400 rounded text-xs font-bold">
+                <input type="password" id="chpass-new2" placeholder="Potvrzení nového hesla" class="w-full p-2 bg-slate-100 border border-blue-400 rounded text-xs font-bold">
+                <div id="chpass-msg" class="text-[11px] font-bold hidden p-1 text-center rounded"></div>
+                <button onclick="handleChangePasswordSubmit()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded text-xs shadow">
+                    Uložit nové heslo
+                </button>
+            </div>
+
         </div>
     </div>
 
@@ -1279,7 +1387,7 @@
             const currentQnh = document.getElementById('qnh-val').innerText.trim();
 
             const btnNull = document.createElement('button');
-            btnNull.className = 'p-2 bg-slate-200 dark:bg-slate-700 hover:bg-red-600 hover:text-white font-black rounded text-xs text-center col-span-4 mb-1';
+            btnNull.className = 'p-2 bg-blue-600 hover:bg-red-600 text-white font-black rounded text-xs text-center col-span-4 mb-1 transition-colors';
             btnNull.innerText = '- - (VYPNUTO)';
             btnNull.onclick = () => {
                 document.getElementById('qnh-val').innerText = '- -';
@@ -1342,7 +1450,7 @@
             const bellModalUtc = document.getElementById('bell-modal-utc');
             if (bellModalUtc) bellModalUtc.innerText = `UTC ${utc}`;
             const timeModalUtc = document.getElementById('time-modal-utc');
-            if (timeModalUtc) timeModalUtc.innerText = `UTC ${utc}`;
+            if (timeModalUtc) timeModalUtc.innerText = utc;
 
             document.querySelectorAll('.duration-display').forEach(el => {
                 const idx = el.dataset.idx;
@@ -1488,6 +1596,16 @@
                 return 0;
             });
 
+            // Ensure every flight has a persistent creation-order strip number (#1, #2, ...)
+            const byCreation = [...flights].sort((a, b) => (a.id || 0) - (b.id || 0));
+            let maxAssignedNum = flights.reduce((max, fl) => Math.max(max, fl.stripNum || 0), 0);
+            byCreation.forEach(fl => {
+                if (!fl.stripNum) {
+                    maxAssignedNum += 1;
+                    fl.stripNum = maxAssignedNum;
+                }
+            });
+
             let totalLandings = 0;
             let radioCount = 0;
 
@@ -1508,13 +1626,35 @@
                 card.draggable = true;
                 card.className = `strip-row p-2 text-xs font-medium ${f.radio && !f.isFinished ? 'strip-row-active' : ''} ${f.isFinished ? 'strip-row-finished' : ''}`;
 
-                card.addEventListener('dragstart', () => { draggedIndex = idx; });
-                card.addEventListener('dragover', (e) => { e.preventDefault(); });
+                card.addEventListener('dragstart', () => {
+                    draggedIndex = idx;
+                    setTimeout(() => card.classList.add('strip-row-dragging'), 0);
+                });
+                card.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (draggedIndex === null || draggedIndex === idx) return;
+                    const rect = card.getBoundingClientRect();
+                    const isAfter = e.clientY > rect.top + rect.height / 2;
+                    card.classList.toggle('strip-drop-before', !isAfter);
+                    card.classList.toggle('strip-drop-after', isAfter);
+                });
+                card.addEventListener('dragleave', () => {
+                    card.classList.remove('strip-drop-before', 'strip-drop-after');
+                });
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('strip-row-dragging', 'strip-drop-before', 'strip-drop-after');
+                    container.querySelectorAll('.strip-row').forEach(el => {
+                        el.classList.remove('strip-drop-before', 'strip-drop-after');
+                    });
+                    draggedIndex = null;
+                });
                 card.addEventListener('drop', (e) => {
                     e.preventDefault();
+                    card.classList.remove('strip-row-dragging', 'strip-drop-before', 'strip-drop-after');
                     if (draggedIndex !== null && draggedIndex !== idx) {
                         const moved = flights.splice(draggedIndex, 1)[0];
                         flights.splice(idx, 0, moved);
+                        draggedIndex = null;
                         renderStrips();
                         saveToLocalStorage();
                     }
@@ -1526,7 +1666,7 @@
                     card.innerHTML = `
                         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5 mb-2">
                             <div class="flex items-center gap-2">
-                                <span class="font-extrabold text-emerald-500">#${idx + 1}</span>
+                                <span class="font-extrabold text-emerald-500">#${f.stripNum}</span>
                                 <span class="font-black text-slate-900 dark:text-slate-100 text-base">${f.callsign || 'NOVÝ LET'}</span>
                             </div>
                             <button onclick="deleteFlight(${idx})" class="p-1 text-slate-400 hover:text-red-500 text-xs font-bold">SMAZAT</button>
@@ -1565,7 +1705,7 @@
                         <div class="grid grid-cols-12 items-center gap-2">
                             <div class="col-span-12 md:col-span-4 flex items-center gap-2.5">
                                 <span class="drag-handle text-slate-400 font-bold" title="Přetáhnout strip">⋮⋮</span>
-                                <span class="font-bold text-emerald-500 text-xs w-4">#${idx + 1}</span>
+                                <span class="font-bold text-emerald-500 text-xs w-4">#${f.stripNum}</span>
                                 <button onclick="toggleRadio(${idx})" class="headset-btn ${f.radio ? 'active' : ''}" title="Spojení">
                                     🎧
                                 </button>
@@ -1575,7 +1715,7 @@
                                 <div>
                                     <div class="flex items-center gap-2">
                                         <span class="callsign-text text-slate-900 dark:text-slate-100 text-xl tracking-wide cursor-pointer ${f.radio ? 'font-black' : 'font-bold'}" onclick="toggleEdit(${idx})">${f.callsign}</span>
-                                        ${f.type ? `<span class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black px-2 py-0.5 rounded">${f.type}</span>` : ''}
+                                        ${f.type ? `<span class="border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-400 text-xs font-bold px-2 py-0.5 rounded">${f.type}</span>` : ''}
                                     </div>
                                     <div class="text-[10px] text-slate-400 mt-0.5 flex items-center gap-2">
                                         ${f.pic ? `<span>PIC: <b>${f.pic}</b></span>` : ''}
@@ -1608,9 +1748,9 @@
                             <div class="col-span-6 md:col-span-2 text-center flex flex-col items-center">
                                 <span class="block text-[8px] font-extrabold text-slate-400 uppercase">POČET PŘISTÁNÍ</span>
                                 <div class="inline-flex items-center border border-slate-300 dark:border-slate-700 rounded bg-slate-50 dark:bg-slate-900 p-0.5">
-                                    <button onclick="changeLanding(${idx}, -0.5)" class="text-slate-400 font-bold px-1.5 text-xs">-</button>
-                                    <span class="font-extrabold text-slate-900 dark:text-slate-100 w-5 text-center text-xs">${f.pristaniCount || 0}</span>
-                                    <button onclick="changeLanding(${idx}, 0.5)" class="text-slate-400 font-bold px-1.5 text-xs">+</button>
+                                    <button onclick="changeLanding(${idx}, -1)" class="text-slate-400 font-bold px-1.5 text-xs">-</button>
+                                    <span ondblclick="editLandingCount(${idx})" title="Dvojklikem zadejte libovolný počet přistání" class="font-extrabold text-slate-900 dark:text-slate-100 min-w-[20px] px-0.5 text-center text-xs cursor-pointer select-none">${f.pristaniCount || 0}</span>
+                                    <button onclick="changeLanding(${idx}, 1)" class="text-slate-400 font-bold px-1.5 text-xs">+</button>
                                 </div>
                             </div>
 
@@ -1895,13 +2035,13 @@
 
                 gliderFlights.forEach(g => {
                     const row = document.createElement('div');
-                    row.className = 'p-2.5 bg-slate-50 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700 space-y-1.5';
+                    row.className = 'p-2.5 bg-teal-600 dark:bg-teal-700 rounded border border-teal-500 space-y-1.5 text-white';
                     row.innerHTML = `
                         <div class="flex justify-between items-center">
-                            <span class="font-black text-sm text-slate-900 dark:text-slate-100">${g.callsign} ${g.type ? '('+g.type+')' : ''}</span>
+                            <span class="font-black text-sm text-white">${g.callsign} ${g.type ? '('+g.type+')' : ''}</span>
                             <button onclick="confirmGliderReturn(${g.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow">POTVRDIT NÁVRAT</button>
                         </div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap gap-2">
+                        <div class="text-[11px] text-teal-100 flex flex-wrap gap-2">
                             ${g.start ? `<span>Start: <b>${g.start}</b></span>` : ''}
                             ${g.remark ? `<span>Pozn: <b>${g.remark}</b></span>` : ''}
                         </div>
@@ -1917,19 +2057,19 @@
 
                 gliderHistory.forEach(h => {
                     const row = document.createElement('div');
-                    row.className = 'p-2 bg-slate-50 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700 flex justify-between items-center';
+                    row.className = 'p-2 bg-teal-600 dark:bg-teal-700 rounded border border-teal-500 flex justify-between items-center text-white';
                     // Bod 3: oddělovač | jen když jsou oba údaje
                     const startPart = h.start ? `Start: ${h.start}` : '';
                     const remarkPart = h.remark ? `Pozn: ${h.remark}` : '';
                     const infoText = (startPart && remarkPart) ? `${startPart} | ${remarkPart}` : (startPart || remarkPart);
                     row.innerHTML = `
                         <div>
-                            <div class="font-black text-slate-800 dark:text-slate-200">${h.callsign} ${h.type ? '('+h.type+')' : ''}</div>
-                            ${infoText ? `<div class="text-[10px] text-slate-400">${infoText}</div>` : ''}
+                            <div class="font-black text-white">${h.callsign} ${h.type ? '('+h.type+')' : ''}</div>
+                            ${infoText ? `<div class="text-[10px] text-teal-100">${infoText}</div>` : ''}
                         </div>
                         <div class="text-right">
-                            <span class="text-[10px] uppercase text-slate-400 block">Návrat UTC</span>
-                            <span class="font-mono font-bold text-emerald-600 text-xs">${h.returnTime}</span>
+                            <span class="text-[10px] uppercase text-teal-100 block">Návrat UTC</span>
+                            <span class="glider-return-time font-mono font-bold text-white text-xs">${h.returnTime}</span>
                         </div>
                     `;
                     contentEl.appendChild(row);
@@ -2126,10 +2266,10 @@
             
             ['default', '11', '29', 'clsd'].forEach(m => {
                 const btn = document.getElementById(`btn-nav-${m}`);
-                if (btn) btn.className = "bg-slate-200 dark:bg-slate-700 font-bold px-3 py-1 rounded text-xs";
+                if (btn) btn.className = "bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-xs";
             });
             const activeBtn = document.getElementById(`btn-nav-${mode.toLowerCase()}`);
-            if (activeBtn) activeBtn.className = "bg-blue-600 text-white font-bold px-3 py-1 rounded text-xs shadow";
+            if (activeBtn) activeBtn.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded text-xs shadow";
 
             if (!cachedNavestniData) return;
 
@@ -2163,10 +2303,10 @@
             list.innerHTML = '';
             contacts.forEach(c => {
                 const row = document.createElement('div');
-                row.className = 'flex justify-between items-center p-2.5 bg-slate-100 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700';
+                row.className = 'flex justify-between items-center p-2.5 bg-emerald-600 rounded border border-emerald-500 text-white shadow-sm';
                 row.innerHTML = `
-                    <span class="font-extrabold text-xs text-slate-800 dark:text-slate-200">${c.name}</span>
-                    <a href="tel:${c.phone}" class="font-black text-blue-600 dark:text-blue-400 hover:underline text-sm tracking-wide bg-blue-50 dark:bg-blue-950/50 px-2 py-1 rounded border border-blue-200 dark:border-blue-800">${c.phone}</a>
+                    <span class="font-extrabold text-xs text-white">${c.name}</span>
+                    <a href="tel:${c.phone}" class="font-black text-white hover:underline text-sm tracking-wide bg-emerald-700 hover:bg-emerald-800 px-2.5 py-1 rounded border border-emerald-400">${c.phone}</a>
                 `;
                 list.appendChild(row);
             });
@@ -2290,11 +2430,11 @@
                     list.innerHTML = '';
                     res.users.forEach(u => {
                         const row = document.createElement('div');
-                        row.className = 'p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2';
+                        row.className = 'p-2 bg-blue-600 rounded border border-blue-500 text-white flex items-center justify-between gap-2';
                         row.innerHTML = `
                             <div>
                                 <div class="font-black">${u.name}</div>
-                                <div class="text-[10px] text-slate-400">${u.email} (${u.role})</div>
+                                <div class="text-[10px] text-blue-100">${u.email} (${u.role})</div>
                             </div>
                             <div class="flex gap-1">
                                 <button onclick="adminResetPass('${u.email}')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-2 py-1 rounded text-[10px]">Reset hesla</button>
@@ -2511,9 +2651,32 @@
 
         function changeLanding(idx, delta) {
             let val = parseFloat(flights[idx].pristaniCount) || 0;
-            flights[idx].pristaniCount = Math.max(0, val + delta);
+            if (delta > 0) {
+                if (val === 0) val = 0.5;
+                else if (val === 0.5) val = 1;
+                else val = val + 1;
+            } else {
+                if (val <= 0.5) val = 0;
+                else if (val === 1) val = 0.5;
+                else val = Math.max(0, val - 1);
+            }
+            flights[idx].pristaniCount = val;
             renderStrips();
             saveToLocalStorage();
+        }
+
+        function editLandingCount(idx) {
+            const currentVal = flights[idx].pristaniCount || 0;
+            const input = prompt("Zadejte počet přistání:", currentVal);
+            if (input === null) return;
+            const parsed = parseFloat(input.replace(',', '.'));
+            if (!isNaN(parsed) && parsed >= 0) {
+                flights[idx].pristaniCount = parsed;
+                renderStrips();
+                saveToLocalStorage();
+            } else {
+                alert("Zadejte prosím platné nezáporné číslo.");
+            }
         }
 
         function deleteFlight(idx) {
@@ -2555,7 +2718,8 @@
 
         function openTimeModal(idx, field) {
             activeTimeTarget = { idx, field };
-            document.getElementById('time-modal-title').innerText = `Úprava času (${field.toUpperCase()})`;
+            const fieldLabel = field === 'pristani' ? 'PŘISTÁNÍ' : 'VZLET';
+            document.getElementById('time-modal-title').innerText = `Úprava času (${fieldLabel})`;
             document.getElementById('time-input').value = flights[idx][field] === '--:--' ? '' : flights[idx][field];
             document.getElementById('time-modal').style.display = 'flex';
             setTimeout(() => document.getElementById('time-input').focus(), 50);
@@ -2590,8 +2754,10 @@
         }
 
         function addNewFlight() {
+            const nextStripNum = flights.reduce((max, fl) => Math.max(max, fl.stripNum || 0), 0) + 1;
             const newObj = {
                 id: Date.now(),
+                stripNum: nextStripNum,
                 isEditing: true,
                 radio: true,
                 wasOnRadio: true,
@@ -2637,11 +2803,23 @@
             const adminSec = document.getElementById('admin-users-section');
             if (currentUser && currentUser.role === 'admin') {
                 adminSec.classList.remove('hidden');
-                loadAdminUsers();
             } else {
                 adminSec.classList.add('hidden');
             }
             document.getElementById('settings-modal').style.display = 'flex'; 
+        }
+
+        function openAdminUsersModal() {
+            document.getElementById('admin-users-modal').style.display = 'flex';
+            loadAdminUsers();
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('chpass-msg').classList.add('hidden');
+            document.getElementById('chpass-old').value = '';
+            document.getElementById('chpass-new1').value = '';
+            document.getElementById('chpass-new2').value = '';
+            document.getElementById('change-password-modal').style.display = 'flex';
         }
         
         function formatCallsignForExport(cs) {
